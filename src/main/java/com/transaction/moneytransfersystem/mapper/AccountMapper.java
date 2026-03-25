@@ -1,7 +1,6 @@
 package com.transaction.moneytransfersystem.mapper;
 
 import com.transaction.moneytransfersystem.entity.Account;
-import com.transaction.moneytransfersystem.entity.User;
 import com.transaction.moneytransfersystem.resource.request.AccountRequest;
 import com.transaction.moneytransfersystem.resource.response.AccountResponse;
 
@@ -18,14 +17,11 @@ public class AccountMapper {
 			return null;
 		}
 
-		Long userId = account.getUser() != null ? account.getUser().getId() : null;
-
 		return AccountResponse.builder()
 				.id(account.getId())
 				.accountNumber(account.getAccountNumber())
 				.accountHolderName(account.getAccountHolderName())
 				.balance(account.getBalance())
-				.userId(userId)
 				.build();
 	}
 
@@ -39,7 +35,7 @@ public class AccountMapper {
 				.toList();
 	}
 
-	public static Account toEntity(AccountRequest request, User user) {
+	public static Account toEntity(AccountRequest request) {
 		if (request == null) {
 			return null;
 		}
@@ -48,11 +44,10 @@ public class AccountMapper {
 		account.setAccountNumber(request.getAccountNumber());
 		account.setAccountHolderName(request.getAccountHolderName());
 		account.setBalance(request.getBalance());
-		account.setUser(user);
 		return account;
 	}
 
-	public static void updateEntity(Account account, AccountRequest request, User user) {
+	public static void updateEntity(Account account, AccountRequest request) {
 		if (account == null || request == null) {
 			return;
 		}
@@ -60,6 +55,5 @@ public class AccountMapper {
 		account.setAccountNumber(request.getAccountNumber());
 		account.setAccountHolderName(request.getAccountHolderName());
 		account.setBalance(request.getBalance());
-		account.setUser(user);
 	}
 }

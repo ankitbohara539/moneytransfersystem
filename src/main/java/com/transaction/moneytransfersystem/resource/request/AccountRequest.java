@@ -25,8 +25,4 @@ public class AccountRequest {
 	@DecimalMin(value = "0.00", message = "Balance cannot be negative")
 	@Digits(integer = 15, fraction = 2, message = "Balance must be a valid amount with up to 2 decimal places")
 	private BigDecimal balance;
-
-	@NotNull(message = "User id is required")
-	@Positive(message = "User id must be positive")
-	private Long userId;
 }

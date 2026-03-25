@@ -32,9 +32,4 @@ public class Account extends BaseEntity {
     @Digits(integer = 10, fraction = 2, message = "Balance must be a valid amount with up to 2 decimal places")
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal balance;
-
-    @NotNull(message = "User is required")
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
 }

@@ -1,67 +1,37 @@
 package com.transaction.moneytransfersystem.service.impl;
 
 import com.transaction.moneytransfersystem.entity.Account;
-import com.transaction.moneytransfersystem.entity.User;
 import com.transaction.moneytransfersystem.exception.AccountNotFoundException;
 import com.transaction.moneytransfersystem.exception.PaymentInvalidException;
-import com.transaction.moneytransfersystem.exception.UserNotFoundException;
 import com.transaction.moneytransfersystem.mapper.AccountMapper;
-import com.transaction.moneytransfersystem.mapper.UserMapper;
 import com.transaction.moneytransfersystem.repository.BankRepository;
-import com.transaction.moneytransfersystem.repository.UserRepository;
-import com.transaction.moneytransfersystem.resource.request.UserRequest;
+import com.transaction.moneytransfersystem.resource.request.AccountRequest;
+import com.transaction.moneytransfersystem.resource.request.LoadBalanceRequest;
+import com.transaction.moneytransfersystem.resource.request.TransferBalanceRequest;
 import com.transaction.moneytransfersystem.resource.response.AccountResponse;
-import com.transaction.moneytransfersystem.resource.response.UserResponse;
 import com.transaction.moneytransfersystem.service.BankService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 
 @Service
 @RequiredArgsConstructor
 public class BankAccountService implements BankService {
+
     private final BankRepository bankRepository;
-    private final UserRepository userRepository;
 
     @Override
-    public UserResponse createUser(UserRequest request) {
-        User user = UserMapper.toEntity(request);
-        User savedUser = userRepository.save(user);
-        return UserMapper.toResponse(savedUser);
-    }
-
-    @Override
-    public UserResponse getUserById(Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
-        return UserMapper.toResponse(user);
-    }
-
-    @Override
-    public List<UserResponse> getAllUsers() {
-        return UserMapper.toResponseList(userRepository.findAll());
-    }
-
-    @Override
-    public UserResponse updateUser(Long userId, UserRequest request) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
-
-        UserMapper.updateEntity(user, request);
-        User updatedUser = userRepository.save(user);
-        return UserMapper.toResponse(updatedUser);
-    }
-
-    @Override
-    public void deleteUser(Long userId) {
-        if (!userRepository.existsById(userId)) {
-            throw new UserNotFoundException("User not found with id: " + userId);
+    public AccountResponse createAccount(AccountRequest request) {
+        if (bankRepository.existsByAccountNumber(request.getAccountNumber())) {
+            throw new PaymentInvalidException("An account with this account number already exists.");
         }
-        userRepository.deleteById(userId);
+
+        Account account = AccountMapper.toEntity(request);
+        Account savedAccount = bankRepository.save(account);
+        return AccountMapper.toResponse(savedAccount);
     }
 
     @Override
@@ -73,7 +43,8 @@ public class BankAccountService implements BankService {
 
     @Override
     @Transactional
-    public AccountResponse loadBalance(Long accountNumber, BigDecimal amount) {
+    public AccountResponse loadBalance(Long accountNumber, LoadBalanceRequest request) {
+        BigDecimal amount = request.getAmount();
         validateAmount(amount);
 
         Account account = bankRepository.findByAccountNumber(accountNumber)
@@ -86,7 +57,11 @@ public class BankAccountService implements BankService {
 
     @Override
     @Transactional
-    public void transferBalance(Long fromAccountNumber, Long toAccountNumber, BigDecimal amount) {
+    public void transferBalance(TransferBalanceRequest request) {
+        Long fromAccountNumber = request.getFromAccountNumber();
+        Long toAccountNumber = request.getToAccountNumber();
+        BigDecimal amount = request.getAmount();
+
         validateAmount(amount);
 
         if (fromAccountNumber.equals(toAccountNumber)) {
@@ -115,7 +90,6 @@ public class BankAccountService implements BankService {
             throw new PaymentInvalidException("Amount must be greater than zero");
         }
     }
-
 
 
 }

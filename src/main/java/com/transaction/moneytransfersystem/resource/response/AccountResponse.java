@@ -8,10 +8,8 @@ import java.math.BigDecimal;
 @Builder
 @AllArgsConstructor
 public class AccountResponse {
-
 	private Long id;
 	private Long accountNumber;
 	private String accountHolderName;
 	private BigDecimal balance;
-	private Long userId;
 }
