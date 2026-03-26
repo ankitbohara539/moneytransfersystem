@@ -22,16 +22,18 @@ import java.math.BigDecimal;
 public class BankAccountService implements BankService {
 
     private final BankRepository bankRepository;
+    private final AccountMapper accountMapper;
 
     @Override
     public AccountResponse createAccount(AccountRequest request) {
+
         if (bankRepository.existsByAccountNumber(request.getAccountNumber())) {
-            throw new PaymentInvalidException("An account with this account number already exists.");
+            throw new PaymentInvalidException("Account already exists");
         }
 
-        Account account = AccountMapper.toEntity(request);
-        Account savedAccount = bankRepository.save(account);
-        return AccountMapper.toResponse(savedAccount);
+        Account account = accountMapper.toEntity(request);
+        Account saved = bankRepository.save(account);
+        return accountMapper.toResponse(saved);
     }
 
     @Override
@@ -52,7 +54,7 @@ public class BankAccountService implements BankService {
 
         account.setBalance(account.getBalance().add(amount));
         Account updatedAccount = bankRepository.save(account);
-        return AccountMapper.toResponse(updatedAccount);
+        return accountMapper.toResponse(updatedAccount);
     }
 
     @Override
