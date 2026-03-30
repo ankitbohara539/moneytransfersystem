@@ -14,5 +14,4 @@ public class MoneytransfersystemApplication {
         SpringApplication.run(MoneytransfersystemApplication.class, args);
     }
 
-
 }
